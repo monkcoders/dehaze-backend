@@ -1,0 +1,87 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: dehaze-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/dehaze}
+    username: ${SPRING_DATASOURCE_USERNAME:dehaze}
+    password: ${SPRING_DATASOURCE_PASSWORD:dehaze_dev_password}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 600000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=3600s
+
+dehaze:
+  jwt:
+    secret: ${DEHAZE_JWT_SECRET:change-me-in-production-min-256-bits-long-for-hmac-sha256}
+    access-token-expiry-ms: 900000       # 15 minutes
+    refresh-token-expiry-ms: 2592000000  # 30 days
+  llm:
+    provider: ${DEHAZE_LLM_PROVIDER:mock}
+    api-key: ${DEHAZE_LLM_API_KEY:}
+    model: gpt-4o-mini
+    embedding-model: text-embedding-3-small
+    timeout-seconds: 30
+    max-retries: 3
+  embedding:
+    provider: ${DEHAZE_EMBEDDING_PROVIDER:mock}
+    dimension: ${DEHAZE_EMBEDDING_DIMENSION:1536}
+  monitoring:
+    mode: ${DEHAZE_MONITORING_MODE:usagestats}
+  rate-limit:
+    auth-requests-per-minute: 5
+    api-requests-per-minute: 100
+    recommend-requests-per-minute: 20
+  trial:
+    duration-days: 10
+  giveaway:
+    percentile-threshold: 95
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: dehaze-backend
+
+logging:
+  level:
+    com.dehaze: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+  flyway:
+    clean-disabled: true
+
+dehaze:
+  jwt:
+    secret: ${DEHAZE_JWT_SECRET}
+  llm:
+    provider: ${DEHAZE_LLM_PROVIDER:openai}
+    api-key: ${DEHAZE_LLM_API_KEY}
+
+logging:
+  level:
+    com.dehaze: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{ISO8601} [%thread] %-5level %logger{36} - %msg%n"
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never

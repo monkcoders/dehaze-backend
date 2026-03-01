@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dehaze
+    username: dehaze
+    password: dehaze_dev_password
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    clean-disabled: false
+
+dehaze:
+  jwt:
+    secret: dev-secret-key-min-256-bits-long-for-hmac-sha256-algorithm-needs-this
+  llm:
+    provider: mock
+
+logging:
+  level:
+    com.dehaze: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+management:
+  endpoint:
+    health:
+      show-details: always
