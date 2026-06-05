@@ -11,6 +11,6 @@ import org.springframework.context.annotation.Configuration;
 @Setter
 public class JwtConfig {
     private String secret;
-    private long accessTokenExpiryMs = 900_000;       // 15 minutes
+    private long accessTokenExpiryMs = 86_400_000;       // 15 minutes
     private long refreshTokenExpiryMs = 2_592_000_000L; // 30 days
 }

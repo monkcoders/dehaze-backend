@@ -171,18 +171,24 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Onboarding completes successfully")
+    @DisplayName("Onboarding completes successfully and returns tokens")
     void onboarding_success() {
         when(userRepository.findById(testUserId)).thenReturn(Optional.of(testUser));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(jwtTokenProvider.generateAccessToken(any(), anyString())).thenReturn("access-token");
+        when(jwtTokenProvider.generateRefreshToken(any())).thenReturn("refresh-token");
 
         OnboardingRequest request = OnboardingRequest.builder()
                 .scrollTriggers(java.util.List.of("boredom", "stress"))
                 .build();
 
-        UserResponse response = authService.completeOnboarding(testUserId, request);
+        AuthResponse response = authService.completeOnboarding(testUserId, request);
 
-        assertThat(response.getOnboardingComplete()).isTrue();
-        assertThat(response.getScrollTriggers()).containsExactly("boredom", "stress");
+        assertThat(response.getAccessToken()).isEqualTo("access-token");
+        assertThat(response.getUser().getOnboardingComplete()).isTrue();
+        assertThat(response.getUser().getScrollTriggers()).containsExactly("boredom", "stress");
+
+        verify(userRepository).save(any(User.class));
+        verify(userRepository).updateRefreshTokenHash(eq(testUserId), anyString());
     }
 }

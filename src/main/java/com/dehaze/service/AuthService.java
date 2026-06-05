@@ -57,7 +57,7 @@ public class AuthService {
         return buildAuthResponse(user);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AuthResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
@@ -106,7 +106,7 @@ public class AuthService {
     }
 
     @Transactional
-    public UserResponse completeOnboarding(UUID userId, OnboardingRequest request) {
+    public AuthResponse completeOnboarding(UUID userId, OnboardingRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -137,7 +137,9 @@ public class AuthService {
         user = userRepository.save(user);
         log.info("Onboarding completed for user: {}", userId);
 
-        return mapToUserResponse(user);
+        // Issue fresh tokens after onboarding so client has current tokens and server
+        // stores the single-use refresh token hash.
+        return buildAuthResponse(user);
     }
 
     // ── Helpers ──────────────────────────────────────────────
@@ -172,6 +174,9 @@ public class AuthService {
                 .id(user.getId())
                 .username(user.getUsername())
                 .email(user.getEmail())
+                .displayName(user.getUsername())
+                .avatarUrl(null)
+                .trialStart(user.getTrialStartDate())
                 .scrollTriggers(user.getScrollTriggers() != null ? Arrays.asList(user.getScrollTriggers()) : null)
                 .sleepStart(user.getSleepStart())
                 .sleepEnd(user.getSleepEnd())

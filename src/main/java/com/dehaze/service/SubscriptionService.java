@@ -1,6 +1,7 @@
 package com.dehaze.service;
 
 import com.dehaze.config.DehazeConfig;
+import com.dehaze.dto.response.GiveawayThresholdResponse;
 import com.dehaze.dto.response.SubscriptionStatusResponse;
 import com.dehaze.exception.BadRequestException;
 import com.dehaze.exception.ResourceNotFoundException;
@@ -73,6 +74,18 @@ public class SubscriptionService {
         log.info("Ad view recorded for user {}: type={}", userId, adType);
 
         return getStatus(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public GiveawayThresholdResponse getGiveawayThreshold(UUID userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        return GiveawayThresholdResponse.builder()
+                .currentThreshold(dehazeConfig.getGiveaway().getPercentileThreshold())
+                .userScore(user.getXp())
+                .isEligible(checkGiveawayEligibility(user))
+                .build();
     }
 
     @Transactional

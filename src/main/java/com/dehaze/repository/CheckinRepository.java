@@ -25,6 +25,9 @@ public interface CheckinRepository extends JpaRepository<Checkin, UUID> {
     @Query("SELECT COUNT(c) FROM Checkin c WHERE c.userId = :userId AND c.type = 'return' AND c.wasProductive = true AND c.createdAt >= :since")
     long countProductiveCheckinsSince(@Param("userId") UUID userId, @Param("since") LocalDateTime since);
 
+        @Query("SELECT COALESCE(SUM(c.xpEarned), 0) FROM Checkin c WHERE c.userId = :userId AND c.type = 'return' AND c.createdAt >= :since")
+        int sumXpEarnedSince(@Param("userId") UUID userId, @Param("since") LocalDateTime since);
+
     @Query("SELECT COALESCE(SUM(c.durationMinutes), 0) FROM Checkin c WHERE c.userId = :userId AND c.type = 'return' AND c.createdAt >= :since")
     int sumFocusMinutesSince(@Param("userId") UUID userId, @Param("since") LocalDateTime since);
 

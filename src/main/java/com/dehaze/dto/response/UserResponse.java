@@ -18,6 +18,9 @@ public class UserResponse {
     private UUID id;
     private String username;
     private String email;
+    private String displayName;
+    private String avatarUrl;
+    private LocalDateTime trialStart;
     private List<String> scrollTriggers;
     private LocalTime sleepStart;
     private LocalTime sleepEnd;

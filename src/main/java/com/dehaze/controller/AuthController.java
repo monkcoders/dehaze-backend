@@ -43,7 +43,7 @@ public class AuthController {
     }
 
     @PutMapping("/onboarding")
-    public ResponseEntity<UserResponse> onboarding(
+    public ResponseEntity<AuthResponse> onboarding(
             @AuthenticationPrincipal DehazeUserPrincipal principal,
             @Valid @RequestBody OnboardingRequest request) {
         return ResponseEntity.ok(authService.completeOnboarding(principal.getUserId(), request));

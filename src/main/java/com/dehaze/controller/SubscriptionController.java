@@ -1,6 +1,7 @@
 package com.dehaze.controller;
 
 import com.dehaze.dto.response.SubscriptionStatusResponse;
+import com.dehaze.dto.response.GiveawayThresholdResponse;
 import com.dehaze.security.DehazeUserPrincipal;
 import com.dehaze.service.SubscriptionService;
 import lombok.RequiredArgsConstructor;
@@ -21,11 +22,17 @@ public class SubscriptionController {
         return ResponseEntity.ok(subscriptionService.getStatus(principal.getUserId()));
     }
 
-    @PostMapping("/ad-view")
+    @PostMapping("/watch-ad")
     public ResponseEntity<SubscriptionStatusResponse> adView(
             @AuthenticationPrincipal DehazeUserPrincipal principal,
             @RequestParam(defaultValue = "rewarded_video") String adType) {
         return ResponseEntity.ok(subscriptionService.recordAdView(principal.getUserId(), adType));
+    }
+
+    @GetMapping("/giveaway-threshold")
+    public ResponseEntity<GiveawayThresholdResponse> giveawayThreshold(
+            @AuthenticationPrincipal DehazeUserPrincipal principal) {
+        return ResponseEntity.ok(subscriptionService.getGiveawayThreshold(principal.getUserId()));
     }
 
     @PostMapping("/verify")

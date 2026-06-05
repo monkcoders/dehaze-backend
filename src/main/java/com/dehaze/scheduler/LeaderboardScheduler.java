@@ -23,6 +23,7 @@ public class LeaderboardScheduler {
     private final LeaderboardScoreRepository leaderboardScoreRepository;
     private final InterventionRepository interventionRepository;
     private final UserBadgeRepository userBadgeRepository;
+    private final CheckinRepository checkinRepository;
 
     /**
      * Recalculate leaderboard scores every hour.
@@ -42,7 +43,10 @@ public class LeaderboardScheduler {
         for (User user : users) {
             try {
                 int weeklyXp = interventionRepository.sumXpEarnedSince(user.getId(), weekStartTime);
+                weeklyXp += checkinRepository.sumXpEarnedSince(user.getId(), weekStartTime);
+
                 int monthlyXp = interventionRepository.sumXpEarnedSince(user.getId(), monthStartTime);
+                monthlyXp += checkinRepository.sumXpEarnedSince(user.getId(), monthStartTime);
                 long badgeCount = userBadgeRepository.countByUserId(user.getId());
 
                 // Weekly score
